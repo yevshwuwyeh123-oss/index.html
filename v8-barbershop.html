@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V8 | صالون حلاقة رجالية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0a0a;
+    --charcoal:#1a1a1a;
+    --steel:#3a3a3a;
+    --ash:#707070;
+    --smoke:#b8b8b8;
+    --fog:#e6e6e4;
+    --paper:#f7f7f5;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Tajawal', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  h1,h2,h3, .display{
+    font-family:'Cairo', sans-serif;
+    font-weight:900;
+    letter-spacing:-0.01em;
+  }
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+
+  /* ===== stripe texture ===== */
+  .stripes{
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(-45deg, rgba(255,255,255,0.045) 0 2px, transparent 2px 34px);
+    pointer-events:none;
+  }
+
+  /* ===== header ===== */
+  header{
+    position:sticky; top:0; z-index:40;
+    background:var(--ink);
+    color:var(--white);
+    border-bottom:1px solid rgba(255,255,255,0.12);
+  }
+  .header-inner{
+    max-width:1100px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px;
+  }
+  .logo{
+    font-family:'Cairo', sans-serif;
+    font-weight:900;
+    font-size:26px;
+    letter-spacing:0.04em;
+    display:flex; align-items:center; gap:10px;
+  }
+  .logo .bar{
+    width:3px; height:22px; background:var(--white); display:inline-block;
+  }
+  nav{display:flex; align-items:center; gap:28px; font-size:14px;}
+  nav a{opacity:0.85; transition:opacity .2s; font-weight:500;}
+  nav a:hover{opacity:1;}
+  .nav-cta{
+    border:1px solid var(--white);
+    padding:9px 18px;
+    border-radius:2px;
+    font-size:13px;
+    font-weight:700;
+  }
+  .nav-cta:hover{background:var(--white); color:var(--ink);}
+
+  /* ===== hero ===== */
+  .hero{
+    position:relative;
+    background:var(--ink);
+    color:var(--white);
+    padding:100px 24px 120px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .hero-inner{position:relative; max-width:800px; margin:0 auto;}
+  .eyebrow{
+    font-size:13px; letter-spacing:0.35em; color:var(--smoke);
+    margin-bottom:22px; font-weight:500;
+  }
+  .hero h1{
+    font-size:clamp(64px, 14vw, 148px);
+    line-height:0.9;
+    margin-bottom:26px;
+  }
+  .hero p{
+    font-size:19px; color:var(--fog); max-width:520px; margin:0 auto 40px;
+    font-weight:300;
+  }
+  .btn{
+    display:inline-block;
+    background:var(--white); color:var(--ink);
+    font-weight:700; font-size:15px;
+    padding:16px 40px;
+    border:1px solid var(--white);
+    border-radius:2px;
+    transition:all .2s;
+  }
+  .btn:hover{background:transparent; color:var(--white);}
+  .btn-outline{
+    background:transparent; color:var(--white); border:1px solid rgba(255,255,255,0.4);
+  }
+  .btn-outline:hover{border-color:var(--white);}
+
+  .divider-blade{
+    height:56px; background:var(--ink); position:relative;
+  }
+  .divider-blade svg{position:absolute; bottom:-1px; width:100%; display:block;}
+
+  /* ===== section shell ===== */
+  section{padding:90px 24px;}
+  .section-inner{max-width:1000px; margin:0 auto;}
+  .section-head{text-align:center; margin-bottom:56px;}
+  .section-head .tag{
+    font-size:12px; letter-spacing:0.3em; color:var(--ash); font-weight:700; margin-bottom:14px; display:block;
+  }
+  .section-head h2{font-size:clamp(32px,5vw,46px); color:var(--ink);}
+
+  /* ===== services (ticket stubs) ===== */
+  .services{background:var(--paper);}
+  .service-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:18px;
+  }
+  .service{
+    background:var(--white);
+    border:1px solid var(--fog);
+    padding:30px 24px;
+    position:relative;
+  }
+  .service::before, .service::after{
+    content:""; position:absolute; width:16px; height:16px; background:var(--paper);
+    border-radius:50%; top:50%; transform:translateY(-50%);
+  }
+  .service::before{right:-8px;}
+  .service::after{left:-8px;}
+  .service .num{font-family:'Cairo'; font-weight:900; font-size:13px; color:var(--ash); margin-bottom:14px;}
+  .service h3{font-size:20px; margin-bottom:10px; color:var(--ink);}
+  .service p{font-size:14px; color:var(--ash); font-weight:400; margin-bottom:16px;}
+  .service .price{font-family:'Cairo'; font-weight:800; font-size:22px; color:var(--ink);}
+
+  /* ===== booking ===== */
+  .booking{background:var(--ink); color:var(--white);}
+  .booking .section-head .tag{color:var(--smoke);}
+  .booking .section-head h2{color:var(--white);}
+  .ticket{
+    background:var(--white); color:var(--ink);
+    max-width:640px; margin:0 auto;
+    position:relative;
+    box-shadow:0 30px 70px rgba(0,0,0,0.45);
+  }
+  .ticket-top{
+    padding:34px 34px 24px;
+    border-bottom:2px dashed var(--fog);
+  }
+  .ticket-top .row{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px;}
+  .ticket-top .row span:first-child{font-family:'Cairo'; font-weight:900; font-size:20px;}
+  .ticket-top .row span:last-child{font-size:12px; color:var(--ash); letter-spacing:0.15em;}
+  .ticket-body{padding:30px 34px 34px;}
+  .field{margin-bottom:20px;}
+  .field label{
+    display:block; font-size:13px; font-weight:700; color:var(--steel); margin-bottom:8px;
+  }
+  .field input, .field select{
+    width:100%;
+    border:none; border-bottom:2px solid var(--fog);
+    padding:10px 4px;
+    font-family:'Tajawal'; font-size:16px; color:var(--ink);
+    background:transparent;
+    transition:border-color .2s;
+  }
+  .field input:focus, .field select:focus{outline:none; border-color:var(--ink);}
+
+  .slots{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px;
+  }
+  @media(max-width:520px){.slots{grid-template-columns:repeat(3,1fr);}}
+  .slot{
+    border:1.5px solid var(--fog);
+    padding:11px 4px;
+    text-align:center;
+    font-size:14px; font-weight:700;
+    font-family:'Cairo';
+    background:var(--white);
+    transition:all .15s;
+    letter-spacing:0.02em;
+  }
+  .slot:hover:not(.taken):not(.selected){border-color:var(--steel);}
+  .slot.selected{background:var(--ink); color:var(--white); border-color:var(--ink);}
+  .slot.taken{
+    background:var(--paper); color:var(--smoke); border-color:var(--fog);
+    text-decoration:line-through; cursor:not-allowed;
+  }
+
+  .submit-btn{
+    width:100%; background:var(--ink); color:var(--white);
+    border:none; padding:17px; font-size:15px; font-weight:700;
+    letter-spacing:0.03em; margin-top:8px; border-radius:2px;
+    transition:opacity .2s;
+  }
+  .submit-btn:hover{opacity:0.85;}
+  .submit-btn:disabled{opacity:0.35; cursor:not-allowed;}
+
+  .msg{
+    margin-top:16px; padding:13px 16px; font-size:14px; font-weight:600;
+    border-radius:2px; display:none;
+  }
+  .msg.show{display:block;}
+  .msg.ok{background:#eef8ee; color:#1f6b2c; border:1px solid #bfe3c2;}
+  .msg.err{background:#fbeaea; color:#a12222; border:1px solid #f0c4c4;}
+
+  .perf-row{display:flex; justify-content:center; gap:6px; padding:10px 0;}
+  .perf-row span{width:6px;height:6px;border-radius:50%;background:var(--fog);}
+
+  /* ===== about / hours ===== */
+  .about{background:var(--white); border-top:1px solid var(--fog); border-bottom:1px solid var(--fog);}
+  .about-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px; align-items:center;}
+  @media(max-width:760px){.about-grid{grid-template-columns:1fr;}}
+  .about h2{font-size:clamp(28px,5vw,40px); margin-bottom:20px;}
+  .about p{color:var(--ash); font-size:15.5px; margin-bottom:14px; max-width:440px;}
+  .hours-list{border-top:1px solid var(--fog);}
+  .hours-list .hrow{
+    display:flex; justify-content:space-between;
+    padding:14px 0; border-bottom:1px solid var(--fog); font-size:14.5px;
+  }
+  .hours-list .hrow span:first-child{font-weight:700;}
+  .hours-list .hrow span:last-child{color:var(--ash); font-family:'Cairo'; font-weight:600;}
+
+  /* ===== footer ===== */
+  footer{background:var(--ink); color:var(--smoke); padding:50px 24px 30px;}
+  .footer-inner{
+    max-width:1000px; margin:0 auto;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+    padding-bottom:30px; margin-bottom:20px;
+  }
+  .footer-inner .logo{color:var(--white);}
+  .footer-links{display:flex; gap:26px; font-size:13.5px;}
+  .footer-links a:hover{color:var(--white);}
+  .footer-bottom{max-width:1000px; margin:0 auto; font-size:12.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+
+  /* ===== admin modal ===== */
+  .overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.72);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .overlay.show{display:flex;}
+  .modal{
+    background:var(--white); width:100%; max-width:420px;
+    padding:40px 34px; border-radius:2px; position:relative;
+  }
+  .modal-close{
+    position:absolute; top:16px; left:16px;
+    background:none; border:none; font-size:22px; color:var(--ash); line-height:1;
+  }
+  .modal h3{font-size:24px; margin-bottom:8px;}
+  .modal .sub{font-size:13.5px; color:var(--ash); margin-bottom:24px;}
+  .pin-input{
+    width:100%; text-align:center; letter-spacing:0.3em;
+    font-family:'Cairo'; font-weight:800; font-size:22px;
+    border:2px solid var(--fog); padding:14px; border-radius:2px; margin-bottom:14px;
+  }
+  .pin-input:focus{outline:none; border-color:var(--ink);}
+  .pin-err{color:#a12222; font-size:13px; margin-bottom:10px; display:none; font-weight:600;}
+  .pin-err.show{display:block;}
+
+  /* ===== dashboard panel ===== */
+  .panel-overlay{
+    position:fixed; inset:0; background:var(--paper);
+    display:none; z-index:90; overflow-y:auto;
+  }
+  .panel-overlay.show{display:block;}
+  .panel-header{
+    background:var(--ink); color:var(--white);
+    padding:20px 24px; display:flex; justify-content:space-between; align-items:center;
+    position:sticky; top:0; z-index:5;
+  }
+  .panel-header .logo{font-size:22px;}
+  .panel-logout{
+    border:1px solid rgba(255,255,255,0.4); background:none; color:var(--white);
+    padding:9px 20px; font-size:13px; font-weight:700; border-radius:2px;
+  }
+  .panel-logout:hover{border-color:var(--white); background:rgba(255,255,255,0.08);}
+  .panel-body{max-width:900px; margin:0 auto; padding:40px 24px 80px;}
+  .panel-title{display:flex; justify-content:space-between; align-items:end; margin-bottom:30px; flex-wrap:wrap; gap:14px;}
+  .panel-title h2{font-size:30px;}
+  .panel-title .count{font-size:13.5px; color:var(--ash); font-weight:600;}
+  .filter-row{display:flex; gap:10px; margin-bottom:26px; flex-wrap:wrap;}
+  .filter-row input{
+    border:1.5px solid var(--fog); padding:10px 14px; font-family:'Tajawal'; font-size:14px;
+    border-radius:2px; background:var(--white);
+  }
+  .filter-row input:focus{outline:none; border-color:var(--ink);}
+  .filter-row button{
+    border:1.5px solid var(--ink); background:var(--white); padding:10px 18px;
+    font-size:13.5px; font-weight:700; border-radius:2px;
+  }
+  .filter-row button:hover{background:var(--ink); color:var(--white);}
+
+  .booking-row{
+    background:var(--white); border:1px solid var(--fog);
+    display:grid; grid-template-columns:110px 1fr 160px 90px; align-items:center;
+    padding:16px 20px; margin-bottom:10px; gap:14px;
+  }
+  @media(max-width:640px){.booking-row{grid-template-columns:1fr 1fr; grid-template-areas:"time name" "phone cancel";}
+    .booking-row .b-time{grid-area:time;} .booking-row .b-name{grid-area:name;}
+    .booking-row .b-phone{grid-area:phone;} .booking-row .b-cancel{grid-area:cancel; justify-self:start;}}
+  .b-time{font-family:'Cairo'; font-weight:900; font-size:15px;}
+  .b-time small{display:block; font-family:'Tajawal'; font-weight:500; font-size:11.5px; color:var(--ash); margin-top:2px;}
+  .b-name{font-weight:700; font-size:15px;}
+  .b-phone{font-family:'Cairo'; font-weight:600; font-size:14px; color:var(--steel); direction:ltr; text-align:right;}
+  .b-cancel{
+    justify-self:end; background:none; border:1px solid var(--fog); color:var(--ash);
+    padding:7px 14px; font-size:12.5px; font-weight:700; border-radius:2px;
+  }
+  .b-cancel:hover{border-color:#a12222; color:#a12222;}
+  .empty-state{
+    text-align:center; padding:70px 20px; color:var(--ash);
+  }
+  .empty-state .mark{font-size:40px; margin-bottom:14px;}
+
+  .loading{text-align:center; padding:60px; color:var(--ash); font-size:14px;}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo"><span class="bar"></span>V8</div>
+    <nav>
+      <a href="#book" class="nav-cta">احجز موعدك</a>
+      <a href="#" id="openAdminLink" style="opacity:0.55; font-size:13px;">لوحة الحلاق</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="stripes"></div>
+  <div class="hero-inner">
+    <span class="eyebrow">صالون حلاقة رجالية — تأسس بخبرة الحرفة</span>
+    <h1 class="display">V8</h1>
+    <p>دقة الحرفي، وقت محجوز باسمك. احجز كرسيك الآن ولا تنتظر في الصالون.</p>
+    <a href="#book" class="btn">احجز موعدك الآن</a>
+  </div>
+</section>
+<div class="divider-blade">
+  <svg viewBox="0 0 1200 40" preserveAspectRatio="none"><polygon points="0,0 1200,0 1200,10 0,40" fill="#f7f7f5"/></svg>
+</div>
+
+<section class="booking" id="book">
+  <div class="section-inner">
+    <div class="section-head">
+      <span class="tag">الحجز</span>
+      <h2>احجز كرسيّك</h2>
+    </div>
+
+    <div class="ticket">
+      <div class="ticket-top">
+        <div class="row"><span>تذكرة موعد</span><span id="ticketRef">V8 — CHAIR</span></div>
+        <div class="row"><span style="font-size:13px; font-weight:500;">صالون V8 للحلاقة الرجالية</span><span>غير قابلة للتحويل</span></div>
+      </div>
+      <div class="ticket-body">
+        <div class="field">
+          <label for="bDate">التاريخ</label>
+          <input type="date" id="bDate">
+        </div>
+
+        <div class="field">
+          <label>الساعة المتاحة</label>
+          <div class="slots" id="slotsGrid"></div>
+        </div>
+
+        <div class="field">
+          <label for="bName">الاسم</label>
+          <input type="text" id="bName" placeholder="اكتب اسمك الكامل" autocomplete="name">
+        </div>
+
+        <div class="field">
+          <label for="bPhone">رقم الجوال</label>
+          <input type="tel" id="bPhone" placeholder="05xxxxxxxx" autocomplete="tel" dir="ltr" style="text-align:right;">
+        </div>
+
+        <button class="submit-btn" id="submitBooking">تأكيد الحجز</button>
+        <div class="msg" id="bookMsg"></div>
+      </div>
+      <div class="perf-row">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="section-inner" style="max-width:640px; text-align:center; margin:0 auto;">
+    <h2>حرفة قبل ما تكون خدمة</h2>
+    <p style="margin:0 auto;">كل مقعد في V8 يعني اهتمام كامل بتفاصيلك — من شكل شعرك لطبيعة بشرتك. حلاقين متمرسين، أدوات معقّمة، وموعد محجوز باسمك بدون ما تنتظر.</p>
+    <p style="margin:0 auto;">احجز وقتك الآن وخل الكرسي يجهز لك.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="logo"><span class="bar"></span>V8</div>
+    <div class="footer-links">
+      <a href="#book">الحجز</a>
+      <a href="#about">تعرّف علينا</a>
+      <a href="#" id="openAdminLink2">لوحة الحلاق</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 V8 — صالون حلاقة رجالية</span>
+    <span>كل الحجوزات تُدار من لوحة الحلاق</span>
+  </div>
+</footer>
+
+<!-- Admin password overlay -->
+<div class="overlay" id="pinOverlay">
+  <div class="modal">
+    <button class="modal-close" id="closePinModal">&times;</button>
+    <h3>لوحة الحلاق</h3>
+    <p class="sub">أدخل كلمة المرور للدخول إلى لوحة إدارة الحجوزات</p>
+    <input type="password" class="pin-input" id="pinInput" placeholder="••••••" maxlength="10">
+    <div class="pin-err" id="pinErr">كلمة المرور غير صحيحة</div>
+    <button class="btn" style="background:var(--ink); color:var(--white); width:100%; text-align:center; border-color:var(--ink);" id="pinSubmit">دخول</button>
+  </div>
+</div>
+
+<!-- Admin dashboard panel -->
+<div class="panel-overlay" id="panelOverlay">
+  <div class="panel-header">
+    <div class="logo"><span class="bar"></span>لوحة الحلاق</div>
+    <button class="panel-logout" id="logoutBtn">خروج</button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-title">
+      <h2>المواعيد المحجوزة</h2>
+      <span class="count" id="bookingCount">0 موعد</span>
+    </div>
+    <div class="filter-row">
+      <input type="date" id="filterDate">
+      <button id="clearFilter">عرض الكل</button>
+      <button id="refreshBtn">تحديث</button>
+    </div>
+    <div id="bookingsList"></div>
+  </div>
+</div>
+
+<script>
+const ADMIN_PASSWORD = "V81277";
+const START_HOUR = 10;
+const END_HOUR = 22; // last slot starts at 21:00
+const HOURS = [];
+for(let h=START_HOUR; h<END_HOUR; h++){ HOURS.push(h); }
+
+function fmtHour(h){
+  const period = h>=12 ? 'م' : 'ص';
+  let hr = h%12; if(hr===0) hr=12;
+  return hr + ':00 ' + period;
+}
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+function fmtDateLabel(dateStr){
+  const d = new Date(dateStr+'T00:00:00');
+  const days = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  return days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()];
+}
+
+let allBookings = []; // {date, hour, name, phone, ts}
+let selectedHour = null;
+const dateInput = document.getElementById('bDate');
+dateInput.min = todayStr();
+dateInput.value = todayStr();
+
+async function loadBookings(){
+  try{
+    const res = await window.storage.get('bookings:all', true);
+    allBookings = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    allBookings = [];
+  }
+}
+async function saveBookings(){
+  await window.storage.set('bookings:all', JSON.stringify(allBookings), true);
+}
+
+function renderSlots(){
+  const grid = document.getElementById('slotsGrid');
+  grid.innerHTML = '';
+  const date = dateInput.value;
+  const takenHours = allBookings.filter(b=>b.date===date).map(b=>b.hour);
+  HOURS.forEach(h=>{
+    const el = document.createElement('div');
+    el.className = 'slot' + (takenHours.includes(h) ? ' taken' : '') + (selectedHour===h ? ' selected':'');
+    el.textContent = fmtHour(h);
+    if(!takenHours.includes(h)){
+      el.addEventListener('click', ()=>{
+        selectedHour = h;
+        renderSlots();
+      });
+    }
+    grid.appendChild(el);
+  });
+}
+
+dateInput.addEventListener('change', ()=>{ selectedHour=null; renderSlots(); });
+
+function showMsg(text, ok){
+  const m = document.getElementById('bookMsg');
+  m.textContent = text;
+  m.className = 'msg show ' + (ok?'ok':'err');
+}
+
+document.getElementById('submitBooking').addEventListener('click', async ()=>{
+  const btn = document.getElementById('submitBooking');
+  const name = document.getElementById('bName').value.trim();
+  const phone = document.getElementById('bPhone').value.trim();
+  const date = dateInput.value;
+
+  if(!date){ showMsg('اختر تاريخ الموعد', false); return; }
+  if(selectedHour===null){ showMsg('اختر ساعة متاحة', false); return; }
+  if(!name){ showMsg('اكتب اسمك', false); return; }
+  if(!/^[0-9+ ]{7,15}$/.test(phone)){ showMsg('اكتب رقم جوال صحيح', false); return; }
+
+  btn.disabled = true;
+  await loadBookings(); // refresh to avoid double-booking race
+  const taken = allBookings.some(b=>b.date===date && b.hour===selectedHour);
+  if(taken){
+    showMsg('عذرًا، هذا الموعد تم حجزه للتو. اختر وقتًا آخر.', false);
+    selectedHour = null;
+    renderSlots();
+    btn.disabled = false;
+    return;
+  }
+  allBookings.push({date, hour:selectedHour, name, phone, ts: Date.now()});
+  await saveBookings();
+  showMsg('تم تأكيد حجزك يوم ' + fmtDateLabel(date) + ' الساعة ' + fmtHour(selectedHour) + '. بانتظارك في V8!', true);
+  document.getElementById('bName').value = '';
+  document.getElementById('bPhone').value = '';
+  selectedHour = null;
+  renderSlots();
+  btn.disabled = false;
+});
+
+/* ===== Admin ===== */
+const pinOverlay = document.getElementById('pinOverlay');
+const panelOverlay = document.getElementById('panelOverlay');
+
+function openPinModal(){
+  document.getElementById('pinInput').value = '';
+  document.getElementById('pinErr').classList.remove('show');
+  pinOverlay.classList.add('show');
+  setTimeout(()=>document.getElementById('pinInput').focus(), 50);
+}
+document.getElementById('openAdminLink').addEventListener('click', e=>{e.preventDefault(); openPinModal();});
+document.getElementById('openAdminLink2').addEventListener('click', e=>{e.preventDefault(); openPinModal();});
+document.getElementById('closePinModal').addEventListener('click', ()=> pinOverlay.classList.remove('show'));
+pinOverlay.addEventListener('click', e=>{ if(e.target===pinOverlay) pinOverlay.classList.remove('show'); });
+
+async function tryLogin(){
+  const val = document.getElementById('pinInput').value.trim();
+  if(val === ADMIN_PASSWORD){
+    pinOverlay.classList.remove('show');
+    panelOverlay.classList.add('show');
+    await loadBookings();
+    renderPanel();
+  }else{
+    document.getElementById('pinErr').classList.add('show');
+  }
+}
+document.getElementById('pinSubmit').addEventListener('click', tryLogin);
+document.getElementById('pinInput').addEventListener('keydown', e=>{ if(e.key==='Enter') tryLogin(); });
+document.getElementById('logoutBtn').addEventListener('click', ()=> panelOverlay.classList.remove('show'));
+
+let panelFilterDate = '';
+document.getElementById('filterDate').addEventListener('change', e=>{
+  panelFilterDate = e.target.value;
+  renderPanel();
+});
+document.getElementById('clearFilter').addEventListener('click', ()=>{
+  panelFilterDate = '';
+  document.getElementById('filterDate').value = '';
+  renderPanel();
+});
+document.getElementById('refreshBtn').addEventListener('click', async ()=>{
+  await loadBookings();
+  renderPanel();
+});
+
+function renderPanel(){
+  const list = document.getElementById('bookingsList');
+  let items = [...allBookings];
+  if(panelFilterDate) items = items.filter(b=>b.date===panelFilterDate);
+  items.sort((a,b)=> a.date===b.date ? a.hour-b.hour : a.date.localeCompare(b.date));
+
+  document.getElementById('bookingCount').textContent = items.length + ' موعد';
+
+  if(items.length===0){
+    list.innerHTML = '<div class="empty-state"><div class="mark">✂</div>لا توجد مواعيد محجوزة حاليًا</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(b=>`
+    <div class="booking-row" data-date="${b.date}" data-hour="${b.hour}">
+      <div class="b-time">${fmtHour(b.hour)}<small>${fmtDateLabel(b.date)}</small></div>
+      <div class="b-name">${escapeHtml(b.name)}</div>
+      <div class="b-phone">${escapeHtml(b.phone)}</div>
+      <button class="b-cancel">إلغاء</button>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.b-cancel').forEach(btn=>{
+    btn.addEventListener('click', async (e)=>{
+      const row = e.target.closest('.booking-row');
+      const date = row.getAttribute('data-date');
+      const hour = parseInt(row.getAttribute('data-hour'));
+      allBookings = allBookings.filter(b=> !(b.date===date && b.hour===hour));
+      await saveBookings();
+      renderPanel();
+    });
+  });
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+/* ===== init ===== */
+(async function init(){
+  await loadBookings();
+  renderSlots();
+})();
+</script>
+</body>
+</html>
